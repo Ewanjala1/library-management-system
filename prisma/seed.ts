@@ -104,8 +104,28 @@ async function main() {
     });
   }
 
-  const [genreCount, bookCount] = await Promise.all([prisma.genre.count(), prisma.book.count()]);
-  console.log(`Seed complete: ${genreCount} genres, ${bookCount} books.`);
+  // Library spaces for space booking.
+  const spaces = [
+    { name: 'Quiet Study Room A', capacity: 4, location: '2nd Floor, North Wing', description: 'Silent individual or small-group study space.' },
+    { name: 'Collaborative Pod B', capacity: 8, location: '1st Floor, East Wing', description: 'Equipped with whiteboard and display screen for group projects.' },
+    { name: 'Media & Research Lab', capacity: 6, location: '3rd Floor, Tech Zone', description: 'High-speed workstations and audio/video editing tools.' },
+    { name: 'Conference Room C', capacity: 12, location: '2nd Floor, Central Hall', description: 'Reservable room for workshops, book clubs, and seminars.' },
+  ];
+
+  for (const s of spaces) {
+    await prisma.space.upsert({
+      where: { name: s.name },
+      update: { capacity: s.capacity, location: s.location, description: s.description },
+      create: s,
+    });
+  }
+
+  const [genreCount, bookCount, spaceCount] = await Promise.all([
+    prisma.genre.count(),
+    prisma.book.count(),
+    prisma.space.count(),
+  ]);
+  console.log(`Seed complete: ${genreCount} genres, ${bookCount} books, ${spaceCount} spaces.`);
 }
 
 main()

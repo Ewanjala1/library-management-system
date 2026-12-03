@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useReadingList } from '../context/ReadingListContext';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export default function BookDetail() {
   const { id } = useParams();
+  const { addBook, removeBook, isInList } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -79,6 +81,7 @@ export default function BookDetail() {
   const available = book.copiesAvailable ?? book.totalCopies ?? 0;
   const isAvailable = available > 0;
   const reviews = book.reviews || [];
+  const inList = isInList(book.id);
 
   return (
     <div className="book-detail-container">
@@ -86,17 +89,29 @@ export default function BookDetail() {
 
       <div className="detail-card">
         <div className="detail-header">
-          <div className="detail-badge-group">
-            {book.genre?.name && (
-              <span className="genre-pill">{book.genre.name}</span>
-            )}
-            <span className={`availability-tag ${isAvailable ? 'in-stock' : 'out-of-stock'}`}>
-              {isAvailable ? `${available} Copies Available` : 'Out of Stock'}
-            </span>
-          </div>
+          <div className="detail-header-top">
+            <div>
+              <div className="detail-badge-group">
+                {book.genre?.name && (
+                  <span className="genre-pill">{book.genre.name}</span>
+                )}
+                <span className={`availability-tag ${isAvailable ? 'in-stock' : 'out-of-stock'}`}>
+                  {isAvailable ? `${available} Copies Available` : 'Out of Stock'}
+                </span>
+              </div>
 
-          <h1 className="detail-title">{book.title}</h1>
-          <p className="detail-author">by <strong>{book.author}</strong></p>
+              <h1 className="detail-title">{book.title}</h1>
+              <p className="detail-author">by <strong>{book.author}</strong></p>
+            </div>
+
+            <button
+              type="button"
+              className={`reading-list-toggle-btn detail-toggle-btn ${inList ? 'in-list' : ''}`}
+              onClick={() => (inList ? removeBook(book.id) : addBook(book))}
+            >
+              {inList ? '✓ Remove from Reading List' : '+ Add to Reading List'}
+            </button>
+          </div>
         </div>
 
         <div className="detail-info-grid">

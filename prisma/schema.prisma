@@ -20,7 +20,10 @@ model User {
   role      Role     @default(PATRON)
   createdAt DateTime @default(now())
 
-  reviews Review[]
+  reviews           Review[]
+  readingListItems  ReadingListItem[]
+  borrowRecords     BorrowRecord[]
+  spaceBookings     SpaceBooking[]
 }
 
 model Genre {
@@ -44,7 +47,9 @@ model Book {
   genreId Int
   genre   Genre @relation(fields: [genreId], references: [id], onDelete: Restrict)
 
-  reviews Review[]
+  reviews          Review[]
+  readingListItems ReadingListItem[]
+  borrowRecords    BorrowRecord[]
 
   @@index([genreId])
 }
@@ -65,4 +70,68 @@ model Review {
   // One review per user per book.
   @@unique([bookId, userId])
   @@index([userId])
+}
+
+model ReadingListItem {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bookId Int
+  book   Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@index([userId])
+}
+
+enum BorrowStatus {
+  BORROWED
+  RETURNED
+}
+
+model BorrowRecord {
+  id         Int          @id @default(autoincrement())
+  status     BorrowStatus @default(BORROWED)
+  borrowedAt DateTime     @default(now())
+  dueAt      DateTime
+  returnedAt DateTime?
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bookId Int
+  book   Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([bookId])
+}
+
+model Space {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  capacity    Int
+  location    String?
+  description String?
+
+  bookings SpaceBooking[]
+}
+
+model SpaceBooking {
+  id        Int      @id @default(autoincrement())
+  date      String
+  startTime String
+  endTime   String
+  purpose   String?
+  createdAt DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  spaceId Int
+  space   Space @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([spaceId, date])
 }
