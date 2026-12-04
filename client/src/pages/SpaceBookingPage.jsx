@@ -31,7 +31,7 @@ export default function SpaceBookingPage() {
     if (!token) return;
     setLoadingBookings(true);
     try {
-      const res = await fetch(`${API_BASE}/bookings`, {
+      const res = await fetch(`${API_BASE}/bookings/my`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
@@ -114,7 +114,10 @@ export default function SpaceBookingPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
-        setBookings((prev) => prev.filter((b) => b.id !== bookingId));
+        const updated = await res.json();
+        setBookings((prev) =>
+          prev.map((b) => (b.id === bookingId ? updated : b)),
+        );
       }
     } catch {
       // Ignore
@@ -247,19 +250,26 @@ export default function SpaceBookingPage() {
               {bookings.map((b) => (
                 <div key={b.id} className="booking-item">
                   <div className="booking-item-info">
-                    <h3>{b.space?.name || `Space #${b.spaceId}`}</h3>
+                    <div className="booking-title-row">
+                      <h3>{b.space?.name || `Space #${b.spaceId}`}</h3>
+                      <span className={`status-badge status-${(b.status || 'CONFIRMED').toLowerCase()}`}>
+                        {b.status || 'CONFIRMED'}
+                      </span>
+                    </div>
                     <p className="booking-time">
                       {b.date} &bull; {b.startTime} &ndash; {b.endTime}
                     </p>
                     {b.purpose && <p className="booking-purpose">{b.purpose}</p>}
                   </div>
-                  <button
-                    type="button"
-                    className="danger-outline-btn"
-                    onClick={() => handleCancelBooking(b.id)}
-                  >
-                    Cancel
-                  </button>
+                  {b.status !== 'CANCELLED' && (
+                    <button
+                      type="button"
+                      className="danger-outline-btn"
+                      onClick={() => handleCancelBooking(b.id)}
+                    >
+                      Cancel
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

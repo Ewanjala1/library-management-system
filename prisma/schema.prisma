@@ -22,8 +22,8 @@ model User {
 
   reviews           Review[]
   readingListItems  ReadingListItem[]
-  borrowRecords     BorrowRecord[]
-  spaceBookings     SpaceBooking[]
+  borrowRequests    BorrowRequest[]
+  bookings          Booking[]
 }
 
 model Genre {
@@ -49,7 +49,7 @@ model Book {
 
   reviews          Review[]
   readingListItems ReadingListItem[]
-  borrowRecords    BorrowRecord[]
+  borrowRequests   BorrowRequest[]
 
   @@index([genreId])
 }
@@ -87,16 +87,27 @@ model ReadingListItem {
 }
 
 enum BorrowStatus {
+  PENDING
+  APPROVED
   BORROWED
   RETURNED
+  REJECTED
 }
 
-model BorrowRecord {
-  id         Int          @id @default(autoincrement())
-  status     BorrowStatus @default(BORROWED)
-  borrowedAt DateTime     @default(now())
-  dueAt      DateTime
-  returnedAt DateTime?
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model BorrowRequest {
+  id          Int          @id @default(autoincrement())
+  status      BorrowStatus @default(PENDING)
+  requestedAt DateTime     @default(now())
+  dueDate     DateTime
+  returnDate  DateTime?
+  fineAmount  Float        @default(0)
+  notes       String?
 
   userId Int
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -106,6 +117,7 @@ model BorrowRecord {
 
   @@index([userId])
   @@index([bookId])
+  @@index([status])
 }
 
 model Space {
@@ -115,16 +127,17 @@ model Space {
   location    String?
   description String?
 
-  bookings SpaceBooking[]
+  bookings Booking[]
 }
 
-model SpaceBooking {
-  id        Int      @id @default(autoincrement())
+model Booking {
+  id        Int           @id @default(autoincrement())
   date      String
   startTime String
   endTime   String
   purpose   String?
-  createdAt DateTime @default(now())
+  status    BookingStatus @default(CONFIRMED)
+  createdAt DateTime      @default(now())
 
   userId Int
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)

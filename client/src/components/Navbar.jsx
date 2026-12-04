@@ -35,6 +35,17 @@ export default function Navbar() {
             </span>
           </Link>
 
+          {user?.role === 'LIBRARIAN' && (
+            <>
+              <Link to="/admin/borrow-requests" className="nav-link nav-admin-link">
+                Manage Requests
+              </Link>
+              <Link to="/admin/bookings" className="nav-link nav-admin-link">
+                All Bookings
+              </Link>
+            </>
+          )}
+
           {isAuthenticated ? (
             <div className="nav-user-group">
               <span className="nav-user-name" title={user?.email || ''}>

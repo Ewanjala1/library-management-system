@@ -1,17 +1,17 @@
-import { useState, useEffect } from 'react';
+ÿþimport { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useReadingList } from '../context/ReadingListContext';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
-export default function BookDetail() {
+export default function BookDetail({
   const { id } = useParams();
   const { addBook, removeBook, isInList } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
+  useEffect((=> {
     let ignore = false;
     setLoading(true);
     setError(null);
@@ -26,8 +26,8 @@ export default function BookDetail() {
         }
         return res.json();
       })
-      .then((data) => {
-        if (!ignore) {
+      .then((data=> {
+        if (!ignore{
           if (!data) {
             throw new Error('Book not found');
           }
@@ -35,8 +35,8 @@ export default function BookDetail() {
           setLoading(false);
         }
       })
-      .catch((err) => {
-        if (!ignore) {
+      .catch((err=> {
+        if (!ignore{
           setError(err.message || 'Error loading book details');
           setLoading(false);
         }
@@ -47,7 +47,7 @@ export default function BookDetail() {
     };
   }, [id]);
 
-  if (loading) {
+  if (loading{
     return (
       <div className="book-detail-container">
         <Link to="/" className="back-link">&larr; Back to Catalog</Link>
@@ -107,7 +107,7 @@ export default function BookDetail() {
             <button
               type="button"
               className={`reading-list-toggle-btn detail-toggle-btn ${inList ? 'in-list' : ''}`}
-              onClick={() => (inList ? removeBook(book.id) : addBook(book))}
+              onClick={() => (inList ? removeBook(book.id: addBook(book))}
             >
               {inList ? 'âœ“ Remove from Reading List' : '+ Add to Reading List'}
             </button>
@@ -146,7 +146,7 @@ export default function BookDetail() {
           <h2>Community Reviews ({reviews.length})</h2>
           {reviews.length === 0 ? (
             <p className="no-reviews">No reviews have been written for this book yet.</p>
-          ) : (
+          : (
             <div className="reviews-list">
               {reviews.map((review) => (
                 <div key={review.id} className="review-card">

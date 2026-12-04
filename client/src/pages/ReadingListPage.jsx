@@ -11,37 +11,37 @@ export default function ReadingListPage() {
   const { items, removeBook, clearList } = useReadingList();
   const navigate = useNavigate();
 
-  const [borrows, setBorrows] = useState([]);
-  const [loadingBorrows, setLoadingBorrows] = useState(false);
+  const [requests, setRequests] = useState([]);
+  const [loadingRequests, setLoadingRequests] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const fetchBorrows = useCallback(async () => {
+  const fetchRequests = useCallback(async () => {
     if (!token) return;
-    setLoadingBorrows(true);
+    setLoadingRequests(true);
     try {
-      const res = await fetch(`${API_BASE}/borrow`, {
+      const res = await fetch(`${API_BASE}/borrow-requests/my`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
         const data = await res.json();
-        setBorrows(Array.isArray(data) ? data : []);
+        setRequests(Array.isArray(data) ? data : []);
       }
     } catch {
       // Ignore
     } finally {
-      setLoadingBorrows(false);
+      setLoadingRequests(false);
     }
   }, [token]);
 
   useEffect(() => {
     if (token) {
-      fetchBorrows();
+      fetchRequests();
     }
-  }, [token, fetchBorrows]);
+  }, [token, fetchRequests]);
 
-  const handleBorrowAll = async () => {
+  const handleSubmitBorrowRequest = async () => {
     if (!token) {
       navigate('/borrow');
       return;
@@ -54,7 +54,7 @@ export default function ReadingListPage() {
     setSubmitting(true);
 
     try {
-      const res = await fetch(`${API_BASE}/borrow`, {
+      const res = await fetch(`${API_BASE}/borrow-requests`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -66,30 +66,18 @@ export default function ReadingListPage() {
       const data = await res.json();
       if (!res.ok) {
         const msg = Array.isArray(data.message) ? data.message.join(', ') : data.message;
-        throw new Error(msg || 'Failed to borrow books');
+        throw new Error(msg || 'Failed to submit borrow request');
       }
 
       clearList();
-      setSuccess(`Successfully borrowed ${Array.isArray(data) ? data.length : items.length} book(s)!`);
-      await fetchBorrows();
+      setSuccess(
+        `Submitted borrow request for ${Array.isArray(data) ? data.length : items.length} book(s)!`,
+      );
+      await fetchRequests();
     } catch (err) {
-      setError(err.message || 'Unable to complete borrow request.');
+      setError(err.message || 'Unable to submit borrow request.');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleReturnBook = async (recordId) => {
-    try {
-      const res = await fetch(`${API_BASE}/borrow/${recordId}/return`, {
-        method: 'PATCH',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        await fetchBorrows();
-      }
-    } catch {
-      // Ignore
     }
   };
 
@@ -112,7 +100,7 @@ export default function ReadingListPage() {
               <button
                 type="button"
                 className="primary-btn"
-                onClick={handleBorrowAll}
+                onClick={handleSubmitBorrowRequest}
                 disabled={submitting}
               >
                 {submitting ? 'Submitting...' : `Submit Borrow Request (${items.length})`}
@@ -173,33 +161,35 @@ export default function ReadingListPage() {
 
       {isAuthenticated && (
         <section className="borrows-history-section">
-          <h2>Borrowed Books</h2>
-          {loadingBorrows ? (
-            <p className="muted-text">Loading borrow records...</p>
-          ) : borrows.length === 0 ? (
-            <p className="muted-text">You haven&apos;t borrowed any books yet.</p>
+          <h2>My Borrow Requests</h2>
+          {loadingRequests ? (
+            <p className="muted-text">Loading your borrow requests...</p>
+          ) : requests.length === 0 ? (
+            <p className="muted-text">You haven&apos;t submitted any borrow requests yet.</p>
           ) : (
             <div className="reading-list-items">
-              {borrows.map((record) => (
-                <div key={record.id} className="reading-list-item">
+              {requests.map((req) => (
+                <div key={req.id} className="reading-list-item">
                   <div className="reading-list-item-info">
-                    <Link to={`/books/${record.bookId}`} className="reading-list-item-title">
-                      {record.book?.title || `Book #${record.bookId}`}
+                    <Link to={`/books/${req.bookId}`} className="reading-list-item-title">
+                      {req.book?.title || `Book #${req.bookId}`}
                     </Link>
                     <p className="reading-list-item-author">
-                      Status: <strong>{record.status}</strong> &bull; Due:{' '}
-                      {new Date(record.dueAt).toLocaleDateString()}
+                      Due: {new Date(req.dueDate).toLocaleDateString()}
+                      {req.returnDate &&
+                        ` • Returned: ${new Date(req.returnDate).toLocaleDateString()}`}
                     </p>
                   </div>
-                  {record.status === 'BORROWED' && (
-                    <button
-                      type="button"
-                      className="secondary-outline-btn"
-                      onClick={() => handleReturnBook(record.id)}
-                    >
-                      Return Book
-                    </button>
-                  )}
+                  <div className="request-status-meta">
+                    <span className={`status-badge status-${req.status.toLowerCase()}`}>
+                      {req.status}
+                    </span>
+                    {req.fineAmount > 0 && (
+                      <span className="fine-badge">
+                        Fine: ${Number(req.fineAmount).toFixed(2)}
+                      </span>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

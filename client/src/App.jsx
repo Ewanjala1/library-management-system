@@ -3,12 +3,15 @@ import { AuthProvider } from './context/AuthContext';
 import { ReadingListProvider } from './context/ReadingListContext';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import AdminRoute from './components/AdminRoute';
 import HomePage from './pages/HomePage';
 import BookDetail from './pages/BookDetail';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import SpaceBookingPage from './pages/SpaceBookingPage';
 import ReadingListPage from './pages/ReadingListPage';
+import AdminBorrowRequestsPage from './pages/AdminBorrowRequestsPage';
+import AdminBookingsPage from './pages/AdminBookingsPage';
 
 export default function App() {
   return (
@@ -38,6 +41,22 @@ export default function App() {
                   <ProtectedRoute>
                     <SpaceBookingPage />
                   </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin/borrow-requests"
+                element={
+                  <AdminRoute>
+                    <AdminBorrowRequestsPage />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/bookings"
+                element={
+                  <AdminRoute>
+                    <AdminBookingsPage />
+                  </AdminRoute>
                 }
               />
             </Routes>
