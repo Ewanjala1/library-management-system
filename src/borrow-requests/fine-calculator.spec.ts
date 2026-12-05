@@ -24,4 +24,16 @@ describe('calculateFine', () => {
     const returnDate = new Date('2026-12-14T00:00:00.000Z'); // 4 days late
     expect(calculateFine(dueDate, returnDate)).toBe(4);
   });
+
+  it('charges a full day for a partial day of lateness', () => {
+    const dueDate = new Date('2026-12-10T00:00:00.000Z');
+    const returnDate = new Date('2026-12-10T00:01:00.000Z');
+    expect(calculateFine(dueDate, returnDate, 1.5)).toBe(1.5);
+  });
+
+  it('rejects invalid dates instead of returning a misleading fine', () => {
+    expect(() => calculateFine('not-a-date', '2026-12-11')).toThrow(
+      'Invalid date provided to calculateFine',
+    );
+  });
 });
