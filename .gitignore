@@ -1,8 +1,10 @@
 node_modules/
 dist/
+coverage/
 .env
 .env.*
 !.env.example
-!client/.env
-!client/.env.example
+!backend/.env.example
+!frontend/.env
+!frontend/.env.example
 *.tsbuildinfo

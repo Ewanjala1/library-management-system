@@ -51,8 +51,8 @@ export class BooksService {
     if (query.search && query.search.trim() !== '') {
       const searchTerm = query.search.trim();
       where.OR = [
-        { title: { contains: searchTerm } },
-        { author: { contains: searchTerm } },
+        { title: { contains: searchTerm, mode: 'insensitive' } },
+        { author: { contains: searchTerm, mode: 'insensitive' } },
       ];
     }
 
